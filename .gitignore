@@ -1,0 +1,19 @@
+# Archives
+*.zip
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# IDE / editor
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Local / env (if any added later)
+.env
+.env.local
+*.local

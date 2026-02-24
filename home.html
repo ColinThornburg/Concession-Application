@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>OYO Concession Application </title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="preconnect" href="https://unpkg.com" />
+  <style>
+    :root { --accent: #c1171d; --ink:#111; --muted:#6b7280; }
+    * { box-sizing: border-box; }
+    body { font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial; color: var(--ink); margin: 0; background: #fafafa; }
+    header { background: var(--accent); color: #fff; padding: 16px 20px; }
+    main { max-width: 980px; margin: 24px auto; background: #fff; border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.07); overflow: hidden; }
+    .wrap { padding: 20px; }
+    h1 { font-size: 20px; margin: 0; letter-spacing: .2px; }
+    h2 { font-size: 16px; margin: 24px 0 8px; color: var(--accent); border-bottom: 1px solid #eee; padding-bottom: 6px; }
+    .grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 12px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    input, textarea, select { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; background: #fff; }
+    textarea { min-height: 90px; resize: vertical; }
+    .card { background: #fff; border: 1px solid #eee; border-radius: 12px; padding: 14px; }
+    .row { display: grid; grid-template-columns: 2fr 2fr 2fr 1.5fr auto; gap: 10px; align-items: end; }
+    .row button { padding: 8px 10px; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .actions { display:flex; gap:12px; padding: 16px 20px; background:#f6f6f6; border-top:1px solid #eee; }
+    button { cursor: pointer; border: none; border-radius: 10px; padding: 12px 14px; font-weight: 600; }
+    .primary { background: var(--accent); color:#fff; }
+    .ghost { background:#fff; border:1px solid #e5e7eb; }
+    canvas { width: 100%; height: 180px; display: block; background: #fff; border: 1px dashed #d1d5db; border-radius: 8px; }
+    .sig-tools { display:flex; gap:10px; margin-top:8px; }
+    footer { font-size: 12px; color: var(--muted); text-align: center; padding: 12px; }
+    #testResults { display:none; border-top:1px solid #eee; background:#fcfcfc; }
+    #testResults pre { white-space: pre-wrap; background:#111; color:#e5e7eb; padding:12px; border-radius:10px; overflow:auto; }
+    .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 1000; display: flex; align-items: center; justify-content: center; }
+    .modal-content { background: #fff; border-radius: 14px; max-width: 800px; max-height: 90vh; width: 90%; box-shadow: 0 20px 40px rgba(0,0,0,.15); overflow: hidden; }
+    .modal-header { background: var(--accent); color: #fff; padding: 20px 24px; display: flex; justify-content: space-between; align-items: center; min-height: 60px; }
+    .modal-header h2 { margin: 0; font-size: 20px; font-weight: 600; color: #fff; }
+    .close-btn { background: none; border: none; color: #fff; font-size: 24px; cursor: pointer; padding: 0; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; border-radius: 6px; }
+    .close-btn:hover { background: rgba(255,255,255,0.1); }
+    .modal-body { padding: 24px; max-height: calc(90vh - 80px); overflow-y: auto; }
+    .faq-section { margin-bottom: 24px; }
+    .faq-section:last-child { margin-bottom: 0; }
+    .faq-section h3 { color: var(--accent); margin: 0 0 16px 0; font-size: 16px; }
+    .faq-item { margin-bottom: 20px; }
+    .faq-item:last-child { margin-bottom: 0; }
+    .faq-item h4 { margin: 0 0 8px 0; font-size: 14px; color: var(--ink); }
+    .faq-item p { margin: 0; color: var(--muted); line-height: 1.5; font-size: 14px; }
+    .faq-item p + p { margin-top: 12px; }
+    .faq-item ul { margin: 8px 0 0 0; padding-left: 20px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+    .faq-item li { margin-bottom: 4px; }
+    .faq-item a { color: var(--accent); text-decoration: none; }
+    .faq-item a:hover { text-decoration: underline; }
+    .admin-btn { background: none; border: none; color: var(--muted); font-size: 16px; cursor: pointer; padding: 8px; border-radius: 4px; margin-left: auto; opacity: 0.5; }
+    .admin-btn:hover { opacity: 1; background: rgba(0,0,0,0.05); }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>OYO Concession Stand Application</h1>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <p class="muted">Fill this form and click <strong>Download PDF</strong>. Everything runs in your browser (no data leaves your device). You can then email the saved PDF.</p>
+      <div style="margin-bottom: 20px; display: flex; align-items: center; gap: 20px;">
+        <button class="ghost" type="button" id="faqBtn">FAQ</button>
+        <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 14px; color: var(--ink);">
+          <input type="checkbox" name="faqRead" form="appForm" required style="width: auto; cursor: pointer;" />
+          I have read the FAQ
+        </label>
+      </div>
+
+      <form id="appForm">
+        <h2>Applicant Information</h2>
+        <div class="grid">
+          <div class="card" style="grid-column: span 6;">
+            <label>Applicant First Name</label>
+            <input required name="firstName" />
+          </div>
+          <div class="card" style="grid-column: span 6;">
+            <label>Applicant Last Name</label>
+            <input required name="lastName" />
+          </div>
+          <div class="card" style="grid-column: span 3;">
+            <label>Sex</label>
+            <select name="sex" required>
+              <option value="">—</option>
+              <option>Female</option>
+              <option>Male</option>
+              <option>Prefer not to say</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="card" style="grid-column: span 3;">
+            <label>Age (as of April 15)</label>
+            <input name="age" type="number" min="12" required />
+          </div>
+          <div class="card" style="grid-column: span 6;">
+            <label>Mobile/Home Phone</label>
+            <input name="phone" placeholder="(###) ###-#### or ###-###-####" pattern="(\(\d{3}\) \d{3}-\d{4}|\d{3}-\d{3}-\d{4})" title="Please use format: (###) ###-#### or ###-###-####" required />
+          </div>
+          <div class="card" style="grid-column: span 12;">
+            <label>Applicant Address (Street, City, Zip)</label>
+            <input name="address" required />
+          </div>
+          <div class="card" style="grid-column: span 6;">
+            <label>Applicant Email</label>
+            <input name="email" type="email" pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}" title="Please enter a valid email address" required />
+          </div>
+          <div class="card" style="grid-column: span 6;">
+            <label>Parent Email (for applicants under 18)</label>
+            <input name="parentEmail" type="email" pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}" title="Please enter a valid email address" />
+          </div>
+        </div>
+
+        <h2>Previous Work Experience (past 3 years)</h2>
+        <div id="expList" class="card" aria-live="polite"></div>
+        <div style="margin-top:8px;">
+          <button type="button" class="ghost" id="addExp">+ Add Experience Row</button>
+        </div>
+
+        <h2>Schedule Flexibility</h2>
+        <div class="card">
+          <p style="margin-top:0; font-weight: bold; color: #c1171d;">You are expected to work most Saturdays for Spring Ball and most Sundays for Fall Ball. List other activities you are involved in for Spring, Summer, and Fall.</p>
+          <textarea name="scheduleNotes" placeholder="Availability and other activities..." required></textarea>
+        </div>
+
+        <h2>Why do you want to work in the OYO Concession Stand?</h2>
+        <div class="card">
+          <textarea name="motivation" placeholder="Your answer..." required></textarea>
+        </div>
+
+        <h2>Emergency Contact</h2>
+        <div class="grid">
+          <div class="card" style="grid-column: span 5;">
+            <label>Contact Name</label>
+            <input name="emgName" required />
+          </div>
+          <div class="card" style="grid-column: span 4;">
+            <label>Relationship</label>
+            <input name="emgRelationship" required />
+          </div>
+          <div class="card" style="grid-column: span 3;">
+            <label>Phone Number</label>
+            <input name="emgPhone" placeholder="(###) ###-#### or ###-###-####" pattern="(\(\d{3}\) \d{3}-\d{4}|\d{3}-\d{3}-\d{4})" title="Please use format: (###) ###-#### or ###-###-####" required />
+          </div>
+        </div>
+
+        <h2>Signature</h2>
+        <div class="card">
+          <div id="sigWrap">
+            <canvas id="sigCanvas"></canvas>
+            <div class="sig-tools">
+              <button type="button" class="ghost" id="clearSig">Clear</button>
+              <span class="muted">Sign with mouse or finger.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: 24px; background: #fef3c7; border: 1px solid #f59e0b;">
+          <p style="margin: 0; font-size: 14px; color: #92400e; line-height: 1.6;">
+            <strong>To submit your application:</strong> Click the <strong>Download PDF</strong> button below, then save the file to your computer. Email the saved PDF as an attachment to <a href="mailto:oyoconcessions@att.net" style="color: #c1171d; font-weight: 600;">oyoconcessions@att.net</a>
+          </p>
+        </div>
+
+      </form>
+    </div>
+
+    <div class="actions">
+      <button class="ghost" type="button" id="fillTestBtn" style="display: none;">Fill Test Data</button>
+      <button class="ghost" type="button" id="previewBtn" style="display: none;">Preview JSON</button>
+      <button class="ghost" type="button" id="selfTestBtn" style="display: none;">Run Self‑Test</button>
+      <button class="ghost" type="button" id="downloadSamplesBtn" style="display: none;">Download Layout Samples</button>
+      <button class="primary" type="button" id="downloadBtn">Download PDF</button>
+      <button type="button" id="adminBtn" class="admin-btn">•••</button>
+    </div>
+
+    <div id="testResults" class="wrap">
+      <h2>Self‑Test Results</h2>
+      <pre id="testOut" aria-live="polite"></pre>
+    </div>
+
+    <div id="faqModal" class="modal" style="display: none;">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>FAQ</h2>
+          <button type="button" class="close-btn" id="closeFaqBtn">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="faq-section">
+            <h3>Age Requirement</h3>
+            <div class="faq-item">
+              <p>Any individual age 13 or older is eligible to apply to work in the OYO Concession Stand.</p>
+            </div>
+          </div>
+
+          <div class="faq-section">
+            <h3>Term of Work</h3>
+            <div class="faq-item">
+              <p>Any individual hired to work in the concession stand is hired for the term beginning mid April and concluding mid October unless otherwise informed by the OYO Concession Stand Manager or OYO Concession Stand Chairperson.</p>
+              <p><strong>YOU ARE EXPECTED TO WORK MOST SATURDAYS FOR SPRING BALL AND MOST SUNDAYS FOR FALL BALL</strong></p>
+            </div>
+          </div>
+
+          <div class="faq-section">
+            <h3>Shift Assignments and Scheduling</h3>
+            <div class="faq-item">
+              <p>Scheduling is done weekly. Our Scheduling and Payroll weeks run from Monday through Sunday. Staffer's availability will be requested by email on Monday or Tuesday for the following week. Schedule will be emailed by Friday for the following weeks (Monday-Sunday) shift assignments.</p>
+            </div>
+          </div>
+
+          <div class="faq-section">
+            <h3>Shift Lengths</h3>
+            <div class="faq-item">
+              <p>Most shifts are 4-5 hours in length. For those desiring more hours, longer shifts may be available upon request.</p>
+            </div>
+          </div>
+
+          <div class="faq-section">
+            <h3>Shift Starts and Departures</h3>
+            <div class="faq-item">
+              <p>During the school week, we will not ask any worker to stay past 9 pm. We will do our best to work around your schedules and the daily schedule of activities at the park. Here is a general rule of thumb on shift start times:</p>
+              <ul>
+                <li>Weeknight shifts typically start at 5 pm, but could begin as early as 4 pm.</li>
+                <li>Saturday shifts typically start at 8 am, but could begin as early as 7am.</li>
+                <li>Sunday shifts typically start at 10 am, but could begin as early as 8 am.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="faq-section">
+            <h3>Management Structure</h3>
+            <div class="faq-item">
+              <p>The OYO Concession Stand is overseen by the OYO Board. The concession stand is operated by a management team consisting of paid staff members serving as the Manager and Assistant Managers. The Manager reports directly to the Executive Board. Staffers report directly to Concessions Management.</p>
+            </div>
+          </div>
+
+          <div class="faq-section">
+            <h3>Training</h3>
+            <div class="faq-item">
+              <p>We conduct on the job training for all concession stand workers.</p>
+            </div>
+          </div>
+
+          <div class="faq-section">
+            <h3>Wage and Payment Schedule</h3>
+            <div class="faq-item">
+              <p>Concessions wages start in the $7 per hour range. The preferred payment method is by direct deposit. Direct deposit will facilitate a quicker payment. Payments by paper check/mail can take up to 10 days from the end of the prior pay period to receive.</p>
+            </div>
+          </div>
+
+          <div class="faq-section">
+            <h3>Concessions Operation Schedule</h3>
+            <div class="faq-item">
+              <p>During the Spring months, we operate 6-7 days per week. Summer tournaments generally run from Wednesday-Sunday. Fall Ball is primarily Sundays only.</p>
+            </div>
+          </div>
+
+          <div class="faq-section">
+            <h3>For More Information</h3>
+            <div class="faq-item">
+              <p>Contact Jeff Sparks, OYO Concessions Manager, at <a href="mailto:oyoconcessions@att.net">oyoconcessions@att.net</a></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer>Local-only utility • Uses <code>pdf-lib</code> and <code>signature_pad</code>. No uploads.</footer>
+  </main>
+
+  <!-- Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+
+  <script>
+    // -------- Signature setup (HiDPI support) --------
+    const canvas = document.getElementById('sigCanvas');
+    function resizeCanvas() {
+      const ratio = Math.max(window.devicePixelRatio || 1, 1);
+      const displayWidth = canvas.clientWidth || canvas.parentElement.clientWidth;
+      canvas.width = displayWidth * ratio;
+      canvas.height = 180 * ratio;
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0); // safer than scale()
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0,0,displayWidth,180);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    // FIX: SignaturePad is a UMD global. Use it directly, not .default
+    let sigPad;
+    function initSignaturePad() {
+      if (!window.SignaturePad) {
+        console.error('SignaturePad failed to load');
+        alert('SignaturePad failed to load. Please check your network and reload.');
+        return;
+      }
+      sigPad = new SignaturePad(canvas, { minWidth: 0.7, maxWidth: 2.2, backgroundColor: 'rgba(255,255,255,1)' });
+      document.getElementById('clearSig').onclick = () => sigPad.clear();
+    }
+    initSignaturePad();
+
+    // -------- Form Validation Functions --------
+    function formatPhoneNumber(value) {
+      // Remove all non-numeric characters
+      const numbers = value.replace(/\D/g, '');
+
+      // Format as (###) ###-####
+      if (numbers.length === 0) return '';
+      if (numbers.length <= 3) return `(${numbers}`;
+      if (numbers.length <= 6) return `(${numbers.slice(0, 3)}) ${numbers.slice(3)}`;
+      return `(${numbers.slice(0, 3)}) ${numbers.slice(3, 6)}-${numbers.slice(6, 10)}`;
+    }
+
+    function addPhoneFormatting(input) {
+      input.addEventListener('input', function(e) {
+        const formatted = formatPhoneNumber(e.target.value);
+        e.target.value = formatted;
+      });
+    }
+
+    function validateEmail(email) {
+      const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+      return emailRegex.test(email);
+    }
+
+    function validatePhone(phone) {
+      // Accept both (###) ###-#### and ###-###-#### formats
+      const phoneRegex = /^(\(\d{3}\) \d{3}-\d{4}|\d{3}-\d{3}-\d{4})$/;
+      return phoneRegex.test(phone);
+    }
+
+    // Apply phone formatting to existing phone inputs
+    document.querySelectorAll('input[name="phone"], input[name="emgPhone"]').forEach(addPhoneFormatting);
+
+    // -------- Experience rows --------
+    const expList = document.getElementById('expList');
+    function makeRow() {
+      const wrap = document.createElement('div');
+      wrap.className = 'row';
+      wrap.innerHTML = `
+        <div><label>Employer</label><input name="expEmployer" /></div>
+        <div><label>Location/Address</label><input name="expLocation" /></div>
+        <div><label>Supervisor</label><input name="expSupervisor" /></div>
+        <div><label>Phone</label><input name="expPhone" placeholder="(###) ###-#### or ###-###-####" pattern="(\\(\\d{3}\\) \\d{3}-\\d{4}|\\d{3}-\\d{3}-\\d{4})" title="Please use format: (###) ###-#### or ###-###-####" /></div>
+        <div><button type="button" class="ghost remove">Remove</button></div>
+      `;
+      wrap.querySelector('.remove').onclick = () => wrap.remove();
+      // Add phone formatting to the new phone input
+      addPhoneFormatting(wrap.querySelector('input[name="expPhone"]'));
+      return wrap;
+    }
+    document.getElementById('addExp').onclick = () => expList.appendChild(makeRow());
+    // start with one row
+    expList.appendChild(makeRow());
+
+    // -------- Form helpers --------
+    function collectForm() {
+      const f = document.getElementById('appForm');
+      const get = n => f.elements[n] && f.elements[n].value.trim();
+      const experiences = Array.from(expList.querySelectorAll('.row')).map(row => ({
+        employer: row.querySelector('input[name=\"expEmployer\"]').value.trim(),
+        location: row.querySelector('input[name=\"expLocation\"]').value.trim(),
+        supervisor: row.querySelector('input[name=\"expSupervisor\"]').value.trim(),
+        phone: row.querySelector('input[name=\"expPhone\"]').value.trim(),
+      })).filter(e => e.employer || e.location || e.supervisor || e.phone);
+
+      // Get faqRead checkbox (it's outside the form but linked via form attribute)
+      const faqCheckbox = document.querySelector('input[name="faqRead"]');
+      
+      const data = {
+        applicant: {
+          lastName: get('lastName'), firstName: get('firstName'), sex: get('sex'), age: get('age'),
+          phone: get('phone'), address: get('address'), email: get('email'), parentEmail: get('parentEmail')
+        },
+        experience: experiences,
+        scheduleNotes: get('scheduleNotes'),
+        motivation: get('motivation'),
+        emergency: { name: get('emgName'), relationship: get('emgRelationship'), phone: get('emgPhone') },
+        faqRead: faqCheckbox ? faqCheckbox.checked : false,
+        signaturePng: (sigPad && !sigPad.isEmpty()) ? sigPad.toDataURL('image/png') : null,
+        signedAtISO: new Date().toISOString().slice(0,10)
+      };
+      return data;
+    }
+
+    // Quick filler for manual testing
+    document.getElementById('fillTestBtn').onclick = () => {
+      const f = document.getElementById('appForm');
+      f.elements.lastName.value = 'Johnson';
+      f.elements.firstName.value = 'Alex';
+      f.elements.sex.value = 'Other';
+      f.elements.age.value = '17';
+      f.elements.phone.value = '(317) 555-1212';
+      f.elements.address.value = '123 Maple Ave, Indianapolis, IN 46236';
+      f.elements.email.value = 'alex.j@example.com';
+      f.elements.parentEmail.value = 'parent.j@example.com';
+      expList.innerHTML = '';
+      const r1 = makeRow(); r1.querySelector('[name=expEmployer]').value = 'Kroger'; r1.querySelector('[name=expLocation]').value = 'Indianapolis'; r1.querySelector('[name=expSupervisor]').value = 'Sam'; r1.querySelector('[name=expPhone]').value = '317-555-0001'; expList.appendChild(r1);
+      const r2 = makeRow(); r2.querySelector('[name=expEmployer]').value = 'Chipotle'; r2.querySelector('[name=expLocation]').value = 'Fishers'; r2.querySelector('[name=expSupervisor]').value = 'Ally'; r2.querySelector('[name=expPhone]').value = '317-555-0002'; expList.appendChild(r2);
+      const r3 = makeRow(); r3.querySelector('[name=expEmployer]').value = 'Target'; r3.querySelector('[name=expLocation]').value = 'Carmel'; r3.querySelector('[name=expSupervisor]').value = 'Lee'; r3.querySelector('[name=expPhone]').value = '317-555-0003'; expList.appendChild(r3);
+      f.elements.scheduleNotes.value = 'Weekends + some weekdays after 4pm.';
+      f.elements.motivation.value = 'Love the OYO environment and want to help the community.';
+      f.elements.emgName.value = 'Jordan J';
+      f.elements.emgRelationship.value = 'Parent';
+      f.elements.emgPhone.value = '317-555-2222';
+      if (sigPad) sigPad.clear();
+    };
+
+    document.getElementById('previewBtn').onclick = () => {
+      const data = collectForm();
+      alert('Preview data:\n\n' + JSON.stringify(data, null, 2).slice(0, 2000) + (JSON.stringify(data).length > 2000 ? '\n...':'') );
+    };
+
+    // -------- PDF generation helpers --------
+    function wrap(text, maxChars) {
+      if (!text) return [];
+      const words = text.split(/\s+/);
+      const lines = [];
+      let line = '';
+      for (const w of words) {
+        if ((line + ' ' + w).trim().length > maxChars) { lines.push(line.trim()); line = w; }
+        else line += ' ' + w;
+      }
+      if (line.trim()) lines.push(line.trim());
+      return lines;
+    }
+
+    function drawKV(page, font, color, k, v, xLabel, xValue, y, size=11) {
+      page.drawText(String(k||''), { x: xLabel, y, size: 10, font, color });
+      page.drawText(String(v||''), { x: xValue, y, size, font, color: PDFLib.rgb(0,0,0) });
+      return y - 20;
+    }
+
+    async function buildPdf(data) {
+      const { PDFDocument, StandardFonts, rgb } = PDFLib;
+      const pdf = await PDFDocument.create();
+      const page = pdf.addPage([612, 792]); // US Letter
+      const font = await pdf.embedFont(StandardFonts.Helvetica);
+      const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+      const margin = 50;
+      let y = 760;
+
+      const text = (t, x, size=11, f=font, color=rgb(0,0,0)) => page.drawText(String(t || ''), { x, y, size, font: f, color });
+
+      // Header
+      text('OYO CONCESSION STAND APPLICATION', margin, 18, bold, rgb(0.2,0.2,0.2)); y -= 32;
+
+      // === Applicant Information (SINGLE COLUMN for stability) ===
+      text('APPLICANT INFORMATION', margin, 12, bold, rgb(0.3,0.3,0.3)); y -= 20;
+      const xLabel = margin, xValue = margin + 120;
+      y = drawKV(page, font, rgb(.45,.45,.45), 'First Name:', data.applicant.firstName, xLabel, xValue, y);
+      y = drawKV(page, font, rgb(.45,.45,.45), 'Last Name:', data.applicant.lastName, xLabel, xValue, y);
+      y = drawKV(page, font, rgb(.45,.45,.45), 'Sex:', data.applicant.sex, xLabel, xValue, y);
+      y = drawKV(page, font, rgb(.45,.45,.45), 'Age:', data.applicant.age, xLabel, xValue, y);
+      y = drawKV(page, font, rgb(.45,.45,.45), 'Phone:', data.applicant.phone, xLabel, xValue, y);
+      y = drawKV(page, font, rgb(.45,.45,.45), 'Email:', data.applicant.email, xLabel, xValue, y);
+      if (data.applicant.parentEmail) {
+        y = drawKV(page, font, rgb(.45,.45,.45), 'Parent Email:', data.applicant.parentEmail, xLabel, xValue, y);
+      }
+      // Address (wrapped)
+      page.drawText('Address:', { x: xLabel, y, size: 10, font, color: rgb(.45,.45,.45) });
+      const addrLines = wrap(data.applicant.address || '', 85);
+      if (addrLines.length === 0) {
+        page.drawText('', { x: xValue, y, size: 11, font });
+        y -= 20;
+      } else {
+        page.drawText(addrLines[0], { x: xValue, y, size: 11, font });
+        y -= 18;
+        for (let i = 1; i < addrLines.length; i++) {
+          page.drawText(addrLines[i], { x: xValue, y, size: 11, font });
+          y -= 18;
+        }
+      }
+      y -= 12;
+
+      // === Work Experience (handles 0-3 cleanly) ===
+      text('WORK EXPERIENCE (Past 3 Years)', margin, 12, bold, rgb(0.3,0.3,0.3)); y -= 18;
+      if (!data.experience || data.experience.length === 0) {
+        page.drawText('— None provided —', { x: margin + 10, y, size: 11, font, color: rgb(.4,.4,.4) });
+        y -= 20;
+      } else {
+        data.experience.slice(0,3).forEach((exp, i) => {
+          const header = `${i+1}. ${exp.employer || 'N/A'}`;
+          page.drawText(header, { x: margin + 10, y, size: 11, font });
+          y -= 16;
+          if (exp.location) { page.drawText(`Location: ${exp.location}`, { x: margin + 22, y, size: 10, font, color: rgb(.4,.4,.4) }); y -= 14; }
+          if (exp.supervisor) { page.drawText(`Supervisor: ${exp.supervisor}`, { x: margin + 22, y, size: 10, font, color: rgb(.4,.4,.4) }); y -= 14; }
+          if (exp.phone) { page.drawText(`Phone: ${exp.phone}`, { x: margin + 22, y, size: 10, font, color: rgb(.4,.4,.4) }); y -= 14; }
+          y -= 10; // gap between entries
+        });
+      }
+      y -= 10; // consistent gap after section
+
+      // === Schedule ===
+      text('SCHEDULE FLEXIBILITY & ACTIVITIES', margin, 12, bold, rgb(0.3,0.3,0.3)); y -= 18;
+      const schedLines = wrap(data.scheduleNotes, 90);
+      if (schedLines.length) { schedLines.forEach(line => { page.drawText(line, { x: margin + 10, y, size: 11, font }); y -= 16; }); }
+      else { page.drawText('— Not provided —', { x: margin + 10, y, size: 11, font, color: rgb(.4,.4,.4) }); y -= 16; }
+      y -= 10;
+
+      // === Motivation ===
+      text('MOTIVATION', margin, 12, bold, rgb(0.3,0.3,0.3)); y -= 18;
+      const motLines = wrap(data.motivation, 90);
+      if (motLines.length) { motLines.forEach(line => { page.drawText(line, { x: margin + 10, y, size: 11, font }); y -= 16; }); }
+      else { page.drawText('— Not provided —', { x: margin + 10, y, size: 11, font, color: rgb(.4,.4,.4) }); y -= 16; }
+      y -= 10;
+
+      // === Emergency Contact ===
+      text('EMERGENCY CONTACT', margin, 12, bold, rgb(0.3,0.3,0.3)); y -= 18;
+      page.drawText(`Name: ${data.emergency.name || ''}  |  Relationship: ${data.emergency.relationship || ''}  |  Phone: ${data.emergency.phone || ''}`,
+        { x: margin + 10, y, size: 11, font });
+      y -= 24;
+
+      // === FAQ Acknowledgment ===
+      text('FAQ ACKNOWLEDGMENT', margin, 12, bold, rgb(0.3,0.3,0.3)); y -= 18;
+      const faqStatus = data.faqRead ? '[YES] Applicant confirmed they have read the FAQ' : '[NO] Applicant did not confirm reading the FAQ';
+      const faqColor = data.faqRead ? rgb(0.1, 0.5, 0.1) : rgb(0.6, 0.2, 0.2);
+      page.drawText(faqStatus, { x: margin + 10, y, size: 11, font, color: faqColor });
+      y -= 24;
+
+      // === Signature ===
+      text('SIGNATURE', margin, 12, bold, rgb(0.3,0.3,0.3)); y -= 12;
+      const sigTopY = y;
+      if (data.signaturePng) {
+        try {
+          const pngBytes = await fetch(data.signaturePng).then(r => r.arrayBuffer());
+          const png = await pdf.embedPng(pngBytes);
+          page.drawImage(png, { x: margin + 10, y: sigTopY - 56, width: 240, height: 56 });
+        } catch (e) {
+          page.drawText('(Signature failed to load)', { x: margin + 10, y: sigTopY - 16, size: 10, font, color: rgb(.6,.2,.2) });
+        }
+      } else {
+        page.drawText('(No signature provided)', { x: margin + 10, y: sigTopY - 16, size: 10, font, color: rgb(.6,.2,.2) });
+      }
+      page.drawText(`Date: ${data.signedAtISO}`, { x: 612 - margin - 140, y: sigTopY - 6, size: 10, font, color: rgb(.4,.4,.4) });
+
+      const bytes = await pdf.save();
+      return new Blob([bytes], { type: 'application/pdf' });
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    document.getElementById('downloadBtn').onclick = async () => {
+      // Validate form before generating PDF
+      const form = document.getElementById('appForm');
+      const validationErrors = [];
+
+      // Check required fields
+      if (!form.elements.lastName.value.trim()) validationErrors.push('Last Name is required');
+      if (!form.elements.firstName.value.trim()) validationErrors.push('First Name is required');
+      if (!form.elements.sex.value) validationErrors.push('Sex is required');
+      if (!form.elements.age.value) validationErrors.push('Age is required');
+      if (!form.elements.phone.value.trim()) validationErrors.push('Phone is required');
+      if (!form.elements.address.value.trim()) validationErrors.push('Address is required');
+      if (!form.elements.email.value.trim()) validationErrors.push('Email is required');
+      if (!form.elements.scheduleNotes.value.trim()) validationErrors.push('Schedule notes are required');
+      if (!form.elements.motivation.value.trim()) validationErrors.push('Motivation is required');
+      if (!form.elements.emgName.value.trim()) validationErrors.push('Emergency contact name is required');
+      if (!form.elements.emgRelationship.value.trim()) validationErrors.push('Emergency contact relationship is required');
+      if (!form.elements.emgPhone.value.trim()) validationErrors.push('Emergency contact phone is required');
+      if (!form.elements.faqRead.checked) validationErrors.push('You must confirm that you have read the FAQ');
+
+      // Validate emails if provided
+      if (form.elements.email.value.trim() && !validateEmail(form.elements.email.value.trim())) {
+        validationErrors.push('Please enter a valid email address');
+      }
+      if (form.elements.parentEmail.value.trim() && !validateEmail(form.elements.parentEmail.value.trim())) {
+        validationErrors.push('Please enter a valid parent email address');
+      }
+
+      // Validate phone numbers if provided
+      if (form.elements.phone.value.trim() && !validatePhone(form.elements.phone.value.trim())) {
+        validationErrors.push('Please enter phone number in format: (###) ###-####');
+      }
+      if (form.elements.emgPhone.value.trim() && !validatePhone(form.elements.emgPhone.value.trim())) {
+        validationErrors.push('Please enter emergency contact phone in format: (###) ###-####');
+      }
+
+      // Validate experience phone numbers
+      const expPhones = Array.from(expList.querySelectorAll('input[name="expPhone"]'));
+      expPhones.forEach((phoneInput, index) => {
+        if (phoneInput.value.trim() && !validatePhone(phoneInput.value.trim())) {
+          validationErrors.push(`Experience ${index + 1} phone number must be in format: (###) ###-####`);
+        }
+      });
+
+      if (validationErrors.length > 0) {
+        alert('Please fix the following errors:\n\n' + validationErrors.join('\n'));
+        return;
+      }
+
+      const data = collectForm();
+      const blob = await buildPdf(data);
+      const name = `${(data.applicant.lastName||'Application')}_${data.signedAtISO}.pdf`;
+      downloadBlob(blob, name.replace(/\s+/g,'_'));
+    };
+
+    // -------- Extra layout test cases (0,1,2,3 experiences) --------
+    document.getElementById('downloadSamplesBtn').onclick = async () => {
+      const base = collectForm();
+      const variants = [0,1,2,3];
+      for (const n of variants) {
+        const v = JSON.parse(JSON.stringify(base));
+        v.experience = (base.experience || []).slice(0,n);
+        // If fewer than n exist, synthesize simple rows
+        while (v.experience.length < n) {
+          v.experience.push({ employer: `Sample Employer ${v.experience.length+1}`, location: 'Indianapolis', supervisor: 'Taylor', phone: '317-555-0000' });
+        }
+        const blob = await buildPdf(v);
+        downloadBlob(blob, `Layout_Sample_${n}_experiences.pdf`);
+      }
+    };
+
+    // -------- Self‑tests (basic runtime checks) --------
+    document.getElementById('selfTestBtn').onclick = async () => {
+      const out = [];
+      out.push(['SignaturePad global present', !!window.SignaturePad]);
+      try { const tmp = new SignaturePad(canvas); out.push(['SignaturePad instance created', !!tmp]); tmp.clear(); } catch (e) { out.push(['SignaturePad instance created', 'ERROR: ' + e.message]); }
+      out.push(['pdf-lib present', !!(window.PDFLib && PDFLib.PDFDocument)]);
+
+      // Build tiny PDFs for 0..3 experiences to exercise layout
+      const sampleBase = {
+        applicant: { lastName: 'Testerson', firstName: 'Tess', sex: 'Other', age: '17', phone: '555-0000', address: '1 Test Way, Testville, IN 46236', email: 'test@example.com', parentEmail: 'parent@example.com' },
+        experience: [{ employer: 'Sample Co', location: 'Indy', supervisor: 'Alex', phone: '555-1111' }, { employer: 'Panera', location: 'Fishers', supervisor: 'Sam', phone: '555-2222' }, { employer: 'Target', location: 'Carmel', supervisor: 'Lee', phone: '555-3333' }],
+        scheduleNotes: 'Sat/Sun available.',
+        motivation: 'I enjoy serving the community.',
+        emergency: { name: 'Jordan T', relationship: 'Parent', phone: '555-2222' },
+        signaturePng: null,
+        signedAtISO: new Date().toISOString().slice(0,10)
+      };
+      try {
+        for (const n of [0,1,2,3]) {
+          const s = JSON.parse(JSON.stringify(sampleBase));
+          s.experience = s.experience.slice(0,n);
+          const blob = await buildPdf(s);
+          out.push([`PDF blob created (${n} exp)`, blob && blob.type === 'application/pdf' && blob.size > 100]);
+        }
+      } catch (e) { out.push(['Sample PDF creation', 'ERROR: ' + e.message]); }
+
+      const lines = out.map(([k,v]) => `${k}: ${v === true ? 'OK' : v === false ? 'FAIL' : v}`).join('\n');
+      const panel = document.getElementById('testResults');
+      document.getElementById('testOut').textContent = lines;
+      panel.style.display = 'block';
+      panel.scrollIntoView({ behavior: 'smooth' });
+    };
+
+    // -------- Admin Password Protection --------
+    let adminUnlocked = false;
+    document.getElementById('adminBtn').onclick = () => {
+      if (adminUnlocked) {
+        // Hide admin buttons
+        document.getElementById('fillTestBtn').style.display = 'none';
+        document.getElementById('previewBtn').style.display = 'none';
+        document.getElementById('selfTestBtn').style.display = 'none';
+        document.getElementById('downloadSamplesBtn').style.display = 'none';
+        document.getElementById('adminBtn').textContent = '•••';
+        adminUnlocked = false;
+      } else {
+        // Prompt for password
+        const password = prompt('Enter admin password:');
+        if (password === 'OYORocks!') {
+          // Show admin buttons
+          document.getElementById('fillTestBtn').style.display = 'inline-block';
+          document.getElementById('previewBtn').style.display = 'inline-block';
+          document.getElementById('selfTestBtn').style.display = 'inline-block';
+          document.getElementById('downloadSamplesBtn').style.display = 'inline-block';
+          document.getElementById('adminBtn').textContent = '×';
+          adminUnlocked = true;
+        } else if (password !== null) {
+          alert('Incorrect password');
+        }
+      }
+    };
+
+    // -------- FAQ Modal --------
+    document.getElementById('faqBtn').onclick = () => {
+      document.getElementById('faqModal').style.display = 'flex';
+      document.body.style.overflow = 'hidden';
+    };
+
+    document.getElementById('closeFaqBtn').onclick = () => {
+      document.getElementById('faqModal').style.display = 'none';
+      document.body.style.overflow = 'auto';
+    };
+
+    // Close modal when clicking outside of it
+    document.getElementById('faqModal').onclick = (e) => {
+      if (e.target === document.getElementById('faqModal')) {
+        document.getElementById('faqModal').style.display = 'none';
+        document.body.style.overflow = 'auto';
+      }
+    };
+
+    // Close modal with Escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && document.getElementById('faqModal').style.display === 'flex') {
+        document.getElementById('faqModal').style.display = 'none';
+        document.body.style.overflow = 'auto';
+      }
+    });
+  </script>
+</body>
+</html>
